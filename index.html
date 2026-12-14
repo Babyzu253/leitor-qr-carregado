@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Leitor QR | Carregado 2027</title>
+<style>body{font:17px system-ui,Arial,sans-serif;background:#f3f6fa;color:#172b44;margin:0;padding:18px}.card{max-width:520px;margin:auto;background:white;border-radius:16px;padding:20px;box-shadow:0 3px 18px #142e4a1a}h1{font-size:24px;margin:0 0 6px}p{line-height:1.5}#reader{width:100%;margin:20px 0}#status{padding:12px;border-radius:8px;background:#eef3f9;min-height:24px}label{display:block;font-weight:600;margin-top:18px}input,button{box-sizing:border-box;width:100%;padding:13px;font-size:17px;border-radius:8px;margin:8px 0}input{border:1px solid #8999ad}button{border:0;background:#1463a8;color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.5}small{color:#53657a}a{color:#145b98}</style>
+<script src="https://unpkg.com/html5-qrcode@2.3.0/html5-qrcode.min.js"></script></head>
+<body><main class="card"><h1>Controlo de embarque</h1><p>Assembleia no Carregado · 13/03/2027</p><p>Leia o QR do bilhete ou introduza a reserva manualmente.</p><div id="reader"></div><p id="status" role="status" aria-live="polite">A aguardar leitura.</p><label for="reserva">Reserva</label><input id="reserva" placeholder="CAR-2027-0005" autocomplete="off" autocapitalize="characters"><button type="button" id="abrir" disabled>Abrir na aplicação privada</button><small>Esta página não regista embarques. A confirmação é feita apenas na aplicação privada, após iniciar sessão na conta Google autorizada.</small></main>
+<script>
+(function(){
+const base='https://script.google.com/macros/s/AKfycbz-mo7ZVIWmzKUZD8n1-Ka9acty8NPEnHI9mZY436KQ9MIR3Kyln9sLbvsoh313wnoB9Q/exec';
+const campo=document.getElementById('reserva'),botao=document.getElementById('abrir'),estado=document.getElementById('status');
+let scanner=null,concluido=false;
+function extrair(texto){let valor=String(texto||'').trim();try{const u=new URL(valor);if(u.protocol!=='https:')return '';valor=u.searchParams.get('reserva')||'';}catch(e){}valor=valor.toUpperCase();return /^CAR-2027-\d{4,}$/.test(valor)?valor:'';}
+function atualizar(){const id=extrair(campo.value);botao.disabled=!id;return id;}
+campo.addEventListener('input',atualizar);
+botao.addEventListener('click',()=>{const id=atualizar();if(!id){estado.textContent='Número de reserva inválido.';return;}window.location.assign(base+'?reserva='+encodeURIComponent(id));});
+if(typeof Html5QrcodeScanner==='undefined'){estado.textContent='Não foi possível carregar o leitor. Verifique a ligação à Internet.';return;}
+scanner=new Html5QrcodeScanner('reader',{fps:10,qrbox:(w,h)=>{const s=Math.max(120,Math.floor(Math.min(w,h)*.7));return {width:s,height:s};}},false);
+scanner.render((texto)=>{if(concluido)return;const id=extrair(texto);if(!id){estado.textContent='QR lido, mas não corresponde a uma reserva válida.';return;}concluido=true;campo.value=id;atualizar();estado.textContent='Reserva '+id+' identificada. Toque em “Abrir na aplicação privada”.';scanner.clear().catch(()=>{});},()=>{});
+})();
+</script></body></html>
